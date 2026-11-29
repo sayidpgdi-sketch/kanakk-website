@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10291e">
+  <meta name="description" content="Register your business with KANAKK. Our team will contact you to help you get started.">
+  <title>Business Registration — KANAKK</title>
+  <link rel="icon" href="assets/kanakk_logo.png" type="image/png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+  <script src="registration.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="KANAKK home"><span class="brand-mark"><img src="assets/kanakk_emblem.png" alt="" width="26" height="26"></span><span>KANAKK</span></a>
+    <button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="index.html">Home</a><a href="index.html#apps">Apps</a><a href="plans.html">Plans</a>
+      <button class="theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch theme">☾</button>
+      <a class="nav-cta" href="register.html">Register <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <main class="registration-page">
+    <section class="registration-intro section-wrap">
+      <span class="eyebrow"><span class="eyebrow-dot"></span> GET STARTED WITH KANAKK</span>
+      <h1>Let’s get your<br><span>business moving.</span></h1>
+      <p>Share a few details about your business and the primary account owner. Our team will review your request and guide you through the next steps.</p>
+      <div class="registration-assurance"><span>✓</span> No OTP required · Your details are sent securely to KANAKK</div>
+    </section>
+    <section class="registration-layout section-wrap">
+      <form class="registration-form" id="business-registration" novalidate>
+        <div class="registration-form-head">
+          <div><span class="form-kicker">NEW BUSINESS</span><h2>Business registration</h2><p>Fields marked * are required.</p></div>
+          <span class="form-step">01 / 02</span>
+        </div>
+        <div class="form-section">
+          <div class="form-section-title"><span>01</span><div><h3>Business details</h3><p>Tell us about your business.</p></div></div>
+          <div class="bae-form-grid">
+            <label class="bae-field"><span>Business type <b>*</b></span><select name="businessType" required><option value="">Select business type</option><option>Retail</option><option>Wholesale</option><option>Supermarket</option><option>Restaurant</option><option>Service</option><option>Manufacturing</option><option>Trading</option><option>Project / Professional Services</option><option>Other</option></select></label>
+            <label class="bae-field" id="custom-business-type-wrap" hidden><span>Specify business type <b>*</b></span><input name="customBusinessType" maxlength="120" placeholder="Enter business type"></label>
+            <label class="bae-field"><span>Legal business name</span><input name="legalBusinessName" maxlength="255" placeholder="Registered business name"></label>
+            <label class="bae-field"><span>Trade name</span><input name="tradeName" maxlength="255" placeholder="Name customers know you by"></label>
+            <label class="bae-field"><span>Business email <b>*</b></span><input type="email" name="businessEmail" required maxlength="255" autocomplete="organization" placeholder="name@business.com"></label>
+            <label class="bae-field"><span>Business phone <b>*</b></span><input type="tel" name="businessPhone" required maxlength="32" autocomplete="tel" placeholder="+91 98765 43210"></label>
+            <label class="bae-field full"><span>Registered address <b>*</b></span><textarea name="registeredAddress" required maxlength="500" rows="2" placeholder="Building, street, area"></textarea></label>
+            <label class="bae-field"><span>City <b>*</b></span><input name="city" required maxlength="120" placeholder="City"></label>
+            <label class="bae-field"><span>State <b>*</b></span><input name="state" required maxlength="120" placeholder="State"></label>
+            <label class="bae-field"><span>Country <b>*</b></span><input name="country" required maxlength="120" value="India"></label>
+            <label class="bae-field"><span>PIN / Postal code <b>*</b></span><input name="postalCode" required maxlength="120" placeholder="Postal code"></label>
+            <label class="bae-field"><span>Currency <b>*</b></span><select name="currency" required><option value="INR" selected>INR — Indian Rupee</option><option value="AED">AED — UAE Dirham</option><option value="USD">USD — US Dollar</option><option value="SAR">SAR — Saudi Riyal</option><option value="OMR">OMR — Omani Rial</option><option value="QAR">QAR — Qatari Riyal</option><option value="KWD">KWD — Kuwaiti Dinar</option><option value="BHD">BHD — Bahraini Dinar</option></select></label>
+            <label class="bae-field"><span>GSTIN</span><input name="gstin" maxlength="64" placeholder="Optional"></label>
+            <label class="bae-field"><span>Website</span><input name="website" maxlength="255" placeholder="https://"></label>
+          </div>
+        </div>
+        <div class="form-section">
+          <div class="form-section-title"><span>02</span><div><h3>Account owner</h3><p>These details will be used to create the first administrator account after review.</p></div></div>
+          <div class="bae-form-grid">
+            <label class="bae-field"><span>Full name <b>*</b></span><input name="adminName" required maxlength="255" autocomplete="name" placeholder="Account owner's full name"></label>
+            <label class="bae-field"><span>Mobile number <b>*</b></span><input name="adminMobile" required maxlength="32" autocomplete="tel" placeholder="+91 98765 43210"></label>
+            <label class="bae-field"><span>User ID <b>*</b></span><input name="userId" required maxlength="120" autocomplete="username" placeholder="Choose a user ID"></label>
+            <label class="bae-field"><span>Username <b>*</b></span><input name="username" required maxlength="120" autocomplete="nickname" placeholder="Choose a username"></label>
+            <label class="bae-field"><span>Account email</span><input type="email" name="adminEmail" maxlength="255" autocomplete="email" placeholder="Optional"></label>
+            <label class="bae-field"><span>Password <b>*</b></span><input type="password" name="password" required minlength="8" maxlength="128" autocomplete="new-password" placeholder="At least 8 characters"></label>
+          </div>
+        </div>
+        <div class="registration-privacy"><span>◈</span><p>Your password is transmitted securely and stored as a one-way hash. It is not shown in the confirmation screen.</p></div>
+        <div class="registration-actions"><button class="button button-primary registration-submit" id="registration-submit" type="submit">Submit registration <span>→</span></button><span class="registration-terms">By submitting, you confirm these details are accurate.</span></div>
+        <div class="registration-feedback" id="registration-feedback" role="status" aria-live="polite" hidden></div>
+      </form>
+      <aside class="registration-aside">
+        <div class="aside-card aside-dark"><span class="eyebrow eyebrow-light">WHAT HAPPENS NEXT</span><h2>A real person.<br><span>A clear next step.</span></h2><ol><li><b>01</b><span><strong>Submit your details</strong><small>Your registration request reaches KANAKK.</small></span></li><li><b>02</b><span><strong>Our team reviews it</strong><small>We check the information you shared.</small></span></li><li><b>03</b><span><strong>We call you</strong><small>A KANAKK Sales Executive contacts you to help you get started.</small></span></li></ol></div>
+        <div class="aside-card aside-note"><span class="note-icon">✳</span><h3>Need help first?</h3><p>Our team can help you understand the KANAKK apps and choose the right starting point.</p><a href="index.html#apps">Explore KANAKK apps <span>↗</span></a></div>
+      </aside>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="section-wrap footer-main"><a class="brand footer-brand" href="index.html"><span class="brand-mark"><img src="assets/kanakk_emblem.png" alt="" width="26" height="26"></span><span>KANAKK</span></a><p>Business management, made clearer.</p><div class="footer-links"><a href="index.html">Home</a><a href="plans.html">Plans</a><a href="register.html">Register</a></div></div><div class="section-wrap footer-bottom"><span>© <span data-year></span> KANAKK. All rights reserved.</span><span>Built for better business.</span></div></footer>
+</body>
+</html>
