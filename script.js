@@ -23,3 +23,27 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 
 document.addEventListener('DOMContentLoaded',()=>{const toggle=document.querySelector('.menu-toggle');const nav=document.querySelector('.main-nav');if(toggle&&nav){toggle.addEventListener('click',()=>{const open=nav.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'Close navigation':'Toggle navigation');toggle.textContent=open?'×':'☰'});nav.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{nav.classList.remove('open');toggle.setAttribute('aria-expanded','false');toggle.textContent='☰'}))}document.querySelectorAll('[data-year]').forEach(el=>el.textContent=String(new Date().getFullYear()))});
+
+/* BAE website theme preference: light by default, with a persistent dark option. */
+document.addEventListener('DOMContentLoaded',()=>{
+  const root=document.documentElement;
+  const toggle=document.querySelector('.theme-toggle');
+  const meta=document.querySelector('meta[name="theme-color"]');
+  let theme='light';
+  try{theme=localStorage.getItem('kanakk-site-theme')==='dark'?'dark':'light'}catch(_){}
+  const apply=()=>{
+    root.dataset.theme=theme;
+    if(meta)meta.content=theme==='dark'?'#101b15':'#10291e';
+    if(toggle){
+      toggle.textContent=theme==='dark'?'☀':'☾';
+      toggle.setAttribute('aria-label',theme==='dark'?'Switch to light theme':'Switch to dark theme');
+      toggle.title=theme==='dark'?'Switch to light theme':'Switch to dark theme';
+    }
+  };
+  apply();
+  if(toggle)toggle.addEventListener('click',()=>{
+    theme=theme==='dark'?'light':'dark';
+    try{localStorage.setItem('kanakk-site-theme',theme)}catch(_){}
+    apply();
+  });
+});
