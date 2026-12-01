@@ -103,3 +103,15 @@ html[data-theme="dark"] .p-metric,html[data-theme="dark"] .p-workflow-row{backgr
 html[data-theme="dark"] .p-section.soft{background:#142219;border-color:#2a3b30}
 html[data-theme="dark"] .p-callout{background:#17251c;border-color:#2b3e31}
 html[data-theme="dark"] .p-note{background:#2b281f;color:#d6c1a7}
+
+/* Expanded desktop navigation switches to an accessible drawer before it can overflow */
+@media(max-width:1000px){
+ .site-header{position:relative}
+ .menu-toggle{display:block}
+ .main-nav{display:none;position:absolute;z-index:30;top:70px;left:0;right:0;padding:14px;background:#fff;border:1px solid #e4eae2;border-radius:13px;box-shadow:0 18px 40px #10291e18;flex-direction:column;align-items:stretch;gap:0}
+ .main-nav.open{display:flex}
+ .main-nav>a{padding:11px 10px}
+ .main-nav .theme-toggle{width:100%;margin:8px 0}
+ .main-nav .nav-cta{text-align:center;margin-top:8px}
+}
+html[data-theme="dark"] .main-nav{background:#17251c;border-color:#2b3e31}
