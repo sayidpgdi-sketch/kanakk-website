@@ -22,7 +22,7 @@ Core principle: **ONE CORE — MANY EXPERIENCES.** Focused applications are desi
 - **RESTO:** separate restaurant/hospitality web application for menu-led point of sale, menu items/categories, orders and payment operations. URL: https://kanakkresto.pages.dev/
 - **Project Pro:** separate project/task/team and operations web application. URL: https://kanakkpp.pages.dev/
 - **Laundry Management:** specialised workflow inside BAE, not a standalone platform. Covers garment intake, garment/service selection, barcode labels, order status (Received → Processing → Ready → Delivered), receipts, invoice conversion and payment tracking. It is a separately priced add-on.
-- **SIRAH AI:** AVAILABLE NOW. Conversational business assistant with read-only access to connected Accounts business data. It answers questions in everyday language and can retrieve, summarise and explain business information. It does not create, edit or delete transactions or master records. Available inside BAE: https://kanakkbeta.pages.dev/
+- **SIRAH AI:** AVAILABLE NOW and fully functional for conversational, read-only business assistance. It can read all business data available through the connected Accounts workspace, answer questions in everyday language, and retrieve, summarise and explain business information. It does not create, edit or delete transactions or master records. Available inside BAE: https://kanakkbeta.pages.dev/
 
 ## Published prices (Indian Rupees)
 - BAE Basic Accounts: ₹1,999 per year OR ₹399 per month.
