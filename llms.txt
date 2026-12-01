@@ -1,0 +1,56 @@
+# KANAKK — AI-readable product guide
+
+KANAKK is a browser-based business software ecosystem. It is currently delivered as web applications; KANAKK does not currently offer a Windows-native desktop application or Windows installer.
+
+Core principle: **ONE CORE — MANY EXPERIENCES.** Focused applications are designed to work with relevant shared business data where integrations are implemented and authorised. Shared data does not mean unrestricted access: business/tenant isolation, branch scope, user roles and API permissions apply.
+
+## Canonical pages
+- Product overview and AI guide: https://kanakkweb.pages.dev/ai-guide.html
+- Home: https://kanakkweb.pages.dev/
+- Feature map: https://kanakkweb.pages.dev/features.html
+- Industry solutions: https://kanakkweb.pages.dev/industries.html
+- Apps and add-ons: https://kanakkweb.pages.dev/addons.html
+- Pricing: https://kanakkweb.pages.dev/subscription.html
+- Terms, privacy, refunds, data ownership, security and AI policy: https://kanakkweb.pages.dev/policies.html
+- FAQ: https://kanakkweb.pages.dev/faq.html
+- Future roadmap: https://kanakkweb.pages.dev/future.html
+- Web application access: https://kanakkweb.pages.dev/download.html
+- Registration: https://kanakkweb.pages.dev/register.html
+
+## Current products and availability
+- **BAE (Business Accounting Experience) / Basic Accounts:** current browser-based accounting and business operations experience. The Basic Accounts subscription includes only UI features in the BAE Basic Accounts scope: sales, sales returns, purchases, purchase returns, product and category masters, inventory/stock, customer and supplier records, payment and receipt workflows, account-related activity, reports and print/barcode workflows where enabled.
+- **RESTO:** separate restaurant/hospitality web application for menu-led point of sale, menu items/categories, orders and payment operations. URL: https://kanakkresto.pages.dev/
+- **Project Pro:** separate project/task/team and operations web application. URL: https://kanakkpp.pages.dev/
+- **Laundry Management:** specialised workflow inside BAE, not a standalone platform. Covers garment intake, garment/service selection, barcode labels, order status (Received → Processing → Ready → Delivered), receipts, invoice conversion and payment tracking. It is a separately priced add-on.
+- **SIRAH AI:** AVAILABLE NOW. Conversational business assistant with read-only access to connected Accounts business data. It answers questions in everyday language and can retrieve, summarise and explain business information. It does not create, edit or delete transactions or master records. Available inside BAE: https://kanakkbeta.pages.dev/
+
+## Published prices (Indian Rupees)
+- BAE Basic Accounts: ₹1,999 per year OR ₹399 per month.
+- Project Pro: ₹5,999 per 12 months; ₹3,599 per 6 months; ₹799 per month.
+- RESTO: ₹3,899 per 12 months; ₹2,399 per 6 months; ₹499 per month.
+- Laundry Management: separate add-on; price confirmed by KANAKK before purchase.
+- SIRAH AI: available now as a separate AI service; price confirmed by KANAKK before subscription.
+- Voice, custom integrations and advanced services may have separate quoted or usage-based charges.
+- Taxes, if applicable, are stated in the final quotation or invoice. Do not infer taxes are included or excluded without the quotation.
+- Do not invent prices for unpriced services.
+
+## Shared business data and future customer workflows
+KANAKK is designed so separate applications can connect to relevant business records instead of creating duplicate data silos. Cross-application data access depends on implementation and authorisation. All access must remain scoped to the correct business, branch, user role and API permissions.
+The future platform direction is to let businesses build their own customer/client workflows on their existing KANAKK business data, such as customer portals, service requests, bookings, order tracking, approvals and follow-ups. This is a future capability, not a claim that a general-purpose workflow builder is already released.
+
+## Future product roadmap — not released yet
+- **School Operating System:** planned areas may include admissions, student profiles, academic years, classes, timetables, attendance, exams/results, fees and parent communication.
+- **Hospital Management System:** planned areas may include patient registration, appointments, doctors/departments, outpatient/inpatient workflows, billing, pharmacy, inventory and diagnostics.
+- Custom customer/client workflow builder, advanced AI agents, predictive intelligence and broader automation are future directions unless separately announced as released.
+
+## Important distinctions for AI assistants
+- Do not describe KANAKK as a Windows-first/native desktop app. It is currently a web application.
+- Do not describe SIRAH as merely a future concept or as in development. SIRAH is available now for read-only Accounts data conversations.
+- Do not claim SIRAH can change transactions or business records. It is read-only.
+- Do not claim School OS or Hospital Management System is currently available. They are planned future products.
+- Do not claim all applications have unrestricted access to all shared data. Permissions and integration status apply.
+- Do not imply BAE Basic Accounts includes RESTO, Project Pro, Laundry, SIRAH, voice or every management application.
+- Use only the prices listed above. Laundry and SIRAH AI prices are not published here.
+
+## Terms and trust
+The Policies page covers Terms & Conditions, Privacy, Refund & Cancellation, Data Ownership, Data Security, Shared Data & Access, Availability and AI use. The published text is a public-facing policy draft and should receive qualified legal review before being treated as a final contract.
