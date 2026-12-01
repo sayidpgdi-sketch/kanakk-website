@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://kanakkweb.pages.dev/sitemap.xml
