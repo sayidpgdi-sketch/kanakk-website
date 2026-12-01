@@ -8,9 +8,13 @@ The official KANAKK marketing and product-presentation website. This repository 
 - `industries.html` — Industry-specific workflow presentation
 - `future.html` — KANAKK 2030 vision, AI, automation and responsible roadmap
 - `faq.html` — Product, availability, download and registration questions
-- `download.html` — Existing Windows download information and release caveats
+- `download.html` — Browser-based web application access; no Windows installer is currently offered
 - `plans.html` — KANAKK Base, Plus and Pro roadmap
-- `subscription.html` — Existing BAE subscription pricing and terms
+- `subscription.html` — Published BAE, Project Pro and RESTO subscription pricing
+- `addons.html` — Separate application add-ons and future product directions
+- `policies.html` — Terms, privacy, cancellation, data ownership, security and AI policies
+- `ai-guide.html` — Canonical product and pricing guide for AI assistants
+- `llms.txt` — AI-readable site index and authoritative product facts
 - `register.html` — Existing business registration flow
 
 ## Technology
@@ -36,9 +40,12 @@ Open `index.html` in a browser, or serve the repository with any static file ser
 ## Feature-status policy
 - Current/core workflows are described as capability areas and may depend on product and release.
 - In-development and expanding items are explicitly labelled.
-- AI agents, predictive intelligence and advanced automation are presented as roadmap direction, not as generally available features.
-- Do not add unverified customer claims, statistics, prices, support contacts or product availability promises.
-- The Windows download page retains the unsigned-build and installation-verification caveats.
+- SIRAH AI is available now for read-only conversational access to connected Accounts business data.
+- AI agents, predictive intelligence and advanced automation remain future directions unless separately released.
+- Do not add unverified customer claims, statistics, support contacts or product availability promises.
+- Current published prices: BAE Basic Accounts ₹1,999/year or ₹399/month; Project Pro ₹5,999/year, ₹3,599/6 months or ₹799/month; RESTO ₹3,899/year, ₹2,399/6 months or ₹499/month.
+- School Operating System, Hospital Management System and configurable customer/client workflows are future product directions, not currently released applications.
+- KANAKK is currently a browser-based web application; no Windows-native desktop application or installer is offered.
 
 ## Product messaging
 KANAKK follows the product principle **ONE CORE — MANY EXPERIENCES** and the long-term direction **Ready for 2030. Starting Today.**
