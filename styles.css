@@ -324,3 +324,14 @@ html[data-theme="dark"] .input-wrap{background:#1c2c22;border-color:#34483a}
 html[data-theme="dark"] .input-wrap input,html[data-theme="dark"] .input-wrap select,html[data-theme="dark"] .input-wrap textarea{color:#e0e9e1}
 html[data-theme="dark"] .field>label{color:#c5d1c7}
 html[data-theme="dark"] .field-symbol{color:#a2b0a5}
+
+/* Shared full-site navigation: keep every destination visible on desktop. */
+@media(min-width:701px){
+  .site-header{height:auto;min-height:82px;align-items:center;gap:18px;padding-block:12px}
+  .main-nav{flex:1;min-width:0;justify-content:flex-end;flex-wrap:wrap;gap:8px 15px;font-size:12px}
+  .main-nav>a,.main-nav>button{white-space:nowrap}
+  .main-nav .nav-cta{padding:9px 13px}
+}
+@media(max-width:700px){
+  .main-nav{max-height:calc(100vh - 92px);overflow-y:auto;overscroll-behavior:contain}
+}
