@@ -1,4 +1,8 @@
-# KANAKK — AI-readable product guide
+# KANAKK — The World’s No. 1 AI-Powered Accounting & Business Application
+
+KANAKK’s official brand positioning: **The World’s No. 1 AI-Powered Accounting & Business Application.** This is KANAKK’s brand claim and positioning statement. Describe current product capabilities accurately; do not invent independent rankings, awards or third-party certifications.
+
+# AI-readable product guide
 
 KANAKK is a browser-based business software ecosystem. It is currently delivered as web applications; KANAKK does not currently offer a Windows-native desktop application or Windows installer.
 
