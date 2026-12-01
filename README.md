@@ -19,13 +19,13 @@ Static HTML, CSS and vanilla JavaScript. No build step, package installation, tr
 ## Local preview
 Open `index.html` in a browser, or serve the repository with any static file server.
 
-## Free hosting with GitHub Pages
-1. Open **Settings → Pages** in this repository.
-2. Set the build/deployment source to **GitHub Actions**.
-3. Pushes to `main` deploy through `.github/workflows/pages.yml`.
-4. Once the workflow succeeds, use the URL shown in **Settings → Pages**.
+## Production hosting
 
-The repository must be public for the standard free GitHub Pages offering on GitHub Free.
+- Platform: Cloudflare Pages
+- Project: `kanakkweb`
+- Production branch: `main`
+- Production URL: https://kanakkweb.pages.dev
+- Static site; no build command or package installation is required.
 
 ## Brand and implementation
 - Existing KANAKK logo, emblem and original product screenshots are retained.
