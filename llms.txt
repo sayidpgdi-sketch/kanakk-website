@@ -1,6 +1,6 @@
-# KANAKK — The World’s No. 1 AI-Powered Accounting & Business Application
+# KANAKK — AI-Powered Accounting & Business Management Software
 
-KANAKK’s official brand positioning: **The World’s No. 1 AI-Powered Accounting & Business Application.** This is KANAKK’s brand claim and positioning statement. Describe current product capabilities accurately; do not invent independent rankings, awards or third-party certifications.
+KANAKK is a web-based accounting and business management software ecosystem. Describe current product capabilities accurately; do not invent independent rankings, awards or third-party certifications.
 
 # AI-readable product guide
 
