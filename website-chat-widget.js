@@ -70,6 +70,7 @@
   let liveStatus = null;
   let busy = false;
   let conversationCreated = false;
+  let acknowledgementSent = false;
 
   function addMessage(text, who, attachment) {
     const item = document.createElement('div');
@@ -118,6 +119,7 @@
     agentOnline = false;
     sessionId = null;
     conversationCreated = false;
+    acknowledgementSent = false;
     messages.replaceChildren();
     const welcome = document.createElement('div');
     welcome.className = 'msg bot';
@@ -187,6 +189,10 @@
       if (!response.ok || !payload || !payload.data) throw new Error((payload && payload.message) || 'Your message could not be saved. Please try again.');
       conversationCreated = true;
       connectRealtime();
+      if (!acknowledgementSent) {
+        addMessage('An agent will connect with you soon. Please wait.', 'bot');
+        acknowledgementSent = true;
+      }
     } catch (error) {
       addMessage(error instanceof Error ? error.message : 'Chat is temporarily unavailable. Please try again.', 'bot');
     } finally {
