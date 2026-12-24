@@ -18,7 +18,7 @@
     .panel.open{display:flex;flex-direction:column}
     .head{padding:17px 18px;background:#163d2b;color:white;display:flex;align-items:center;gap:12px}
     .avatar{width:38px;height:38px;border-radius:12px;background:#ffffff20;display:grid;place-items:center;font-weight:800}
-    .headcopy{min-width:0;flex:1}.headcopy b{display:block;font-size:14px}.headcopy span{display:block;font-size:11px;opacity:.78;margin-top:3px}
+    .headcopy{min-width:0;flex:1}.headcopy b{display:block;font-size:14px}.headcopy span{display:block;font-size:11px;opacity:.78;margin-top:3px}.headcopy span[hidden]{display:none}
     .close{border:0;background:transparent;color:white;font-size:24px;cursor:pointer;padding:2px 6px}
     .messages{padding:16px;flex:1;overflow:auto;background:#f7faf8;display:flex;flex-direction:column;gap:10px}
     .msg{max-width:86%;padding:10px 12px;border-radius:14px;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -48,7 +48,7 @@
   panel.innerHTML = `
     <div class="head">
       <div class="avatar">K</div>
-      <div class="headcopy"><b>KANAKK Support</b><span class="presence">Chat with our team</span></div>
+      <div class="headcopy"><b>KANAKK Support</b><span class="presence">Chat with our team</span><span class="assignment" hidden></span><span class="responder" hidden></span></div>
       <button class="close" type="button" aria-label="Close chat">×</button>
     </div>
     <div class="messages" aria-live="polite"><div class="msg bot">Hello! How can our team help you today?</div></div>
@@ -65,6 +65,8 @@
   const attach = panel.querySelector('.attach');
   const fileInput = panel.querySelector('.file');
   const presence = panel.querySelector('.presence');
+  const assignmentLabel = panel.querySelector('.assignment');
+  const responderLabel = panel.querySelector('.responder');
   const STORAGE_KEY = 'kanakk-website-chat-v1';
   const SESSION_TTL = 60 * 60 * 1000;
   let sessionId = null;
@@ -73,6 +75,8 @@
   let pending = null;
   let socket = null;
   let agentOnline = false;
+  let assignedAgent = null;
+  let assignmentKnown = false;
   let liveStatus = null;
   let statusText = '';
   let busy = false;
@@ -88,6 +92,8 @@
       conversationCreated = Boolean(conversationId);
       history = Array.isArray(saved.messages) ? saved.messages : [];
       pending = saved.pending || null;
+      assignedAgent = saved.assignedAgent || null;
+      assignmentKnown = saved.assignmentKnown === true;
       lastActivity = saved.lastActivity;
     }
   } catch { /* Storage is optional. */ }
@@ -96,9 +102,30 @@
     if (!sessionId || !lastActivity) return;
     try {
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
-        sessionId, conversationId, messages: history, pending, lastActivity,
+        sessionId, conversationId, messages: history, pending, lastActivity, assignedAgent, assignmentKnown,
       }));
     } catch { /* Chat continues in memory when storage is unavailable. */ }
+  }
+
+  function updateIdentityLabels() {
+    assignmentLabel.hidden = !assignmentKnown;
+    assignmentLabel.textContent = assignedAgent
+      ? 'Assigned to ' + assignedAgent.name + ' · AI' + (assignedAgent.autoReplyEnabled ? '' : ' · Replies paused')
+      : 'No AI agent assigned';
+    const last = history.slice().reverse().find(item =>
+      item.direction === 'ai' || item.direction === 'agent' || item.senderType === 'ai_agent' || item.senderType === 'agent');
+    responderLabel.hidden = !last;
+    if (last) {
+      const ai = last.direction === 'ai' || last.senderType === 'ai_agent';
+      responderLabel.textContent = 'Last reply · ' + (last.senderName || (ai ? 'SIRAH agent' : 'KANAKK team')) + (ai ? ' · AI' : ' · Team');
+    }
+  }
+
+  function applyAssignment(value) {
+    assignedAgent = value && typeof value.name === 'string' ? value : null;
+    assignmentKnown = true;
+    updateIdentityLabels();
+    save();
   }
 
   function waitStatus(text) {
@@ -131,7 +158,7 @@
       if (!visitor) {
         const sender = document.createElement('div');
         sender.className = 'sender';
-        sender.textContent = ai ? (message.senderName || 'SIRAH') + ' · AI' : (message.senderName || 'KANAKK team');
+        sender.textContent = ai ? (message.senderName || 'SIRAH agent') + ' · AI' : (message.senderName || 'KANAKK team') + ' · Team';
         item.appendChild(sender);
       }
       const text = document.createElement('span');
@@ -151,6 +178,7 @@
       }
       messages.appendChild(item);
     }
+    updateIdentityLabels();
     waitStatus(statusText);
     messages.scrollTop = messages.scrollHeight;
   }
@@ -176,12 +204,16 @@
     current.addEventListener('message', (event) => {
       if (socket !== current) return;
       let packet; try { packet = JSON.parse(String(event.data)); } catch { return; }
+      if (packet.type === 'assignment.updated' &&
+          (!conversationId || !packet.data?.conversationId || packet.data.conversationId === conversationId)) {
+        applyAssignment(packet.data?.assignedAgent || null);
+      }
       if (packet.type === 'agent.presence') {
         agentOnline = packet.data?.online === true;
         presence.textContent = agentOnline ? 'A KANAKK team member is online' : 'Ask us about KANAKK';
       }
       if (packet.type === 'typing.updated' && packet.data?.role === 'agent') {
-        waitStatus(packet.data.typing ? 'KANAKK team is typing…' : '');
+        waitStatus(packet.data.typing ? (packet.data.senderName || 'KANAKK team') + ' is typing…' : '');
       }
       if (packet.type === 'message.created') remember(packet.data);
       if (packet.type === 'conversation.updated' && Array.isArray(packet.data?.messages)) packet.data.messages.forEach(remember);
@@ -263,6 +295,7 @@
       if (!response.ok || !payload?.data) throw new Error('Your message could not be confirmed. Please retry.');
       const data = payload.data;
       if (data.conversationId) conversationId = data.conversationId;
+      if (Object.prototype.hasOwnProperty.call(data, 'assignedAgent')) applyAssignment(data.assignedAgent);
       if (!data.message) throw new Error('Your message could not be confirmed. Please retry.');
       conversationCreated = true;
       remember(data.message);
