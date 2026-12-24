@@ -24,6 +24,7 @@
     .msg{max-width:86%;padding:10px 12px;border-radius:14px;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
     .bot{align-self:flex-start;background:white;border:1px solid #e4ebe6;border-bottom-left-radius:5px}
     .user{align-self:flex-end;background:#e2f2e7;border-bottom-right-radius:5px}
+    .sender{font-size:10px;font-weight:700;color:#52675a;margin-bottom:3px}
     .status{font-size:11px;color:#64756a;text-align:center;padding:4px}
     .form{padding:12px;border-top:1px solid #e5ece7;display:flex;gap:8px;background:#fff}
     .entry{min-width:0;flex:1;border:1px solid #d7e2da;border-radius:12px;padding:11px 12px;font:inherit;font-size:13px;outline:none}
@@ -64,86 +65,162 @@
   const attach = panel.querySelector('.attach');
   const fileInput = panel.querySelector('.file');
   const presence = panel.querySelector('.presence');
+  const STORAGE_KEY = 'kanakk-website-chat-v1';
+  const SESSION_TTL = 60 * 60 * 1000;
   let sessionId = null;
+  let conversationId = null;
+  let history = [];
+  let pending = null;
   let socket = null;
   let agentOnline = false;
   let liveStatus = null;
+  let statusText = '';
   let busy = false;
   let conversationCreated = false;
-  let acknowledgementSent = false;
+  let lastActivity = 0;
+  let reconnectTimer = null;
 
-  function addMessage(text, who, attachment) {
-    const item = document.createElement('div');
-    item.className = 'msg ' + (who === 'user' ? 'user' : 'bot');
-    item.textContent = text;
-    if (attachment && attachment.downloadUrl) {
-      const link = document.createElement('a');
-      link.href = 'https://kanakk-api.onrender.com' + attachment.downloadUrl;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.textContent = attachment.name || 'Open attachment';
-      link.style.display = 'block';
-      link.style.marginTop = '7px';
-      link.style.color = '#17623a';
-      link.style.textDecoration = 'underline';
-      item.appendChild(link);
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || 'null');
+    if (saved && typeof saved.sessionId === 'string' && Date.now() - saved.lastActivity < SESSION_TTL) {
+      sessionId = saved.sessionId;
+      conversationId = saved.conversationId || null;
+      conversationCreated = Boolean(conversationId);
+      history = Array.isArray(saved.messages) ? saved.messages : [];
+      pending = saved.pending || null;
+      lastActivity = saved.lastActivity;
     }
-    messages.appendChild(item);
-    messages.scrollTop = messages.scrollHeight;
+  } catch { /* Storage is optional. */ }
+
+  function save() {
+    if (!sessionId || !lastActivity) return;
+    try {
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
+        sessionId, conversationId, messages: history, pending, lastActivity,
+      }));
+    } catch { /* Chat continues in memory when storage is unavailable. */ }
   }
 
   function waitStatus(text) {
-    if (!text) { if (liveStatus) liveStatus.remove(); liveStatus = null; return; }
+    statusText = text || '';
+    if (!statusText) {
+      if (liveStatus) liveStatus.remove();
+      liveStatus = null;
+      return;
+    }
     if (!liveStatus) { liveStatus = document.createElement('div'); liveStatus.className = 'status'; messages.appendChild(liveStatus); }
-    liveStatus.textContent = text;
+    liveStatus.textContent = statusText;
     messages.scrollTop = messages.scrollHeight;
+  }
+
+  function renderMessages() {
+    messages.replaceChildren();
+    liveStatus = null;
+    const welcome = document.createElement('div');
+    welcome.className = 'msg bot';
+    welcome.textContent = 'Hello! How can our team help you today?';
+    messages.appendChild(welcome);
+    const ordered = history.slice().sort((a, b) =>
+      (Date.parse(a.createdAt || '') || 0) - (Date.parse(b.createdAt || '') || 0) ||
+      String(a.id || '').localeCompare(String(b.id || '')));
+    for (const message of ordered) {
+      const visitor = message.senderType === 'visitor' || message.direction === 'visitor';
+      const ai = message.senderType === 'ai_agent' || message.direction === 'ai';
+      const item = document.createElement('div');
+      item.className = 'msg ' + (visitor ? 'user' : 'bot');
+      if (!visitor) {
+        const sender = document.createElement('div');
+        sender.className = 'sender';
+        sender.textContent = ai ? (message.senderName || 'SIRAH') + ' · AI' : (message.senderName || 'KANAKK team');
+        item.appendChild(sender);
+      }
+      const text = document.createElement('span');
+      text.textContent = message.text || '';
+      item.appendChild(text);
+      if (message.attachment && message.attachment.downloadUrl) {
+        const link = document.createElement('a');
+        link.href = 'https://kanakk-api.onrender.com' + message.attachment.downloadUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = message.attachment.name || 'Open attachment';
+        link.style.display = 'block';
+        link.style.marginTop = '7px';
+        link.style.color = '#17623a';
+        link.style.textDecoration = 'underline';
+        item.appendChild(link);
+      }
+      messages.appendChild(item);
+    }
+    waitStatus(statusText);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  function remember(message) {
+    if (!message || typeof message.id !== 'string') return;
+    if (message.conversationId && conversationId && message.conversationId !== conversationId) return;
+    if (message.conversationId && !conversationId) conversationId = message.conversationId;
+    const index = history.findIndex(item => item.id === message.id);
+    if (index >= 0) history[index] = message;
+    else history.push(message);
+    lastActivity = Date.now();
+    if (message.direction === 'ai' || message.direction === 'agent' || message.senderType === 'ai_agent') waitStatus('');
+    save();
+    renderMessages();
   }
 
   function connectRealtime() {
     if (!sessionId) sessionId = crypto.randomUUID();
     if (socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)) return;
-    socket = new WebSocket(REALTIME + '?sessionId=' + encodeURIComponent(sessionId));
-    socket.addEventListener('message', (event) => {
+    const current = new WebSocket(REALTIME + '?sessionId=' + encodeURIComponent(sessionId));
+    socket = current;
+    current.addEventListener('message', (event) => {
+      if (socket !== current) return;
       let packet; try { packet = JSON.parse(String(event.data)); } catch { return; }
       if (packet.type === 'agent.presence') {
         agentOnline = packet.data?.online === true;
         presence.textContent = agentOnline ? 'A KANAKK team member is online' : 'Ask us about KANAKK';
       }
-      if (packet.type === 'typing.updated' && packet.data?.role === 'agent') waitStatus(packet.data.typing ? 'KANAKK team is typing…' : '');
-      if (packet.type === 'message.created' && packet.data?.direction === 'agent') { waitStatus(''); addMessage(packet.data.text || '', 'bot', packet.data.attachment); }
+      if (packet.type === 'typing.updated' && packet.data?.role === 'agent') {
+        waitStatus(packet.data.typing ? 'KANAKK team is typing…' : '');
+      }
+      if (packet.type === 'message.created') remember(packet.data);
+      if (packet.type === 'conversation.updated' && Array.isArray(packet.data?.messages)) packet.data.messages.forEach(remember);
     });
-    socket.addEventListener('close', () => { agentOnline = false; presence.textContent = 'Ask us about KANAKK'; });
-  }
-  function clearConversation() {
-    if (socket) { socket.close(); socket = null; }
-    agentOnline = false;
-    sessionId = null;
-    conversationCreated = false;
-    acknowledgementSent = false;
-    messages.replaceChildren();
-    const welcome = document.createElement('div');
-    welcome.className = 'msg bot';
-    welcome.textContent = 'Hello! How can our team help you today?';
-    messages.appendChild(welcome);
-    input.value = '';
-    input.disabled = false;
-    send.disabled = false;
+    current.addEventListener('close', () => {
+      if (socket !== current) return;
+      socket = null;
+      agentOnline = false;
+      presence.textContent = 'Ask us about KANAKK';
+      if (panel.classList.contains('open')) {
+        clearTimeout(reconnectTimer);
+        reconnectTimer = setTimeout(connectRealtime, 1500);
+      }
+    });
   }
 
   function closeChat() {
     panel.classList.remove('open');
-    clearConversation();
+    clearTimeout(reconnectTimer);
+    const current = socket;
+    socket = null;
+    if (current) current.close();
+    agentOnline = false;
+    save();
   }
 
   launcher.addEventListener('click', () => {
     panel.classList.toggle('open');
-    if (panel.classList.contains('open')) { connectRealtime(); input.focus(); }
-    else closeChat();
+    if (panel.classList.contains('open')) {
+      connectRealtime();
+      renderMessages();
+      input.focus();
+      if (pending && !busy) void submitPending();
+    } else closeChat();
   });
   panel.querySelector('.close').addEventListener('click', closeChat);
   attach.addEventListener('click', () => {
     if (sessionId && conversationCreated) fileInput.click();
-    else addMessage('Send your first message before attaching a file.', 'bot');
+    else waitStatus('Send your first message before attaching a file.');
   });
   fileInput.addEventListener('change', async () => {
     const file = fileInput.files && fileInput.files[0];
@@ -154,49 +231,76 @@
       const formData = new FormData(); formData.append('file', file);
       const response = await fetch(API + '/conversations/' + encodeURIComponent(sessionId) + '/attachments', { method: 'POST', body: formData });
       const payload = await response.json().catch(() => null);
-      if (!response.ok || !payload || !payload.data || !payload.data.message) throw new Error((payload && payload.message) || 'File upload failed.');
-      addMessage(payload.data.message.text, 'user', payload.data.message.attachment);
-    } catch (error) { addMessage(error instanceof Error ? error.message : 'File upload failed.', 'bot'); }
+      if (!response.ok || !payload?.data?.message) throw new Error('File upload failed.');
+      remember(payload.data.message);
+    } catch (error) { waitStatus(error instanceof Error ? error.message : 'File upload failed.'); }
     finally { busy = false; attach.disabled = false; }
   });
   input.addEventListener('input', () => {
     if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: input.value.trim() ? 'typing.start' : 'typing.stop' }));
   });
 
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const message = input.value.trim();
-    if (!message || busy) return;
-    addMessage(message, 'user');
-    input.value = '';
-    if (socket && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: 'typing.stop' }));
+  async function submitPending() {
+    if (!pending || busy) return;
+    const outgoing = pending;
     busy = true; input.disabled = true; send.disabled = true;
+    if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: 'typing.stop' }));
+    waitStatus('Waiting for a reply…');
     try {
       if (!sessionId) sessionId = crypto.randomUUID();
-      let response;
-      if (!conversationCreated) {
-        response = await fetch(API + '/conversations', {
-          method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ sessionId, message, sourceUrl: window.location.origin + window.location.pathname })
-        });
-      } else {
-        response = await fetch(API + '/conversations/' + encodeURIComponent(sessionId) + '/messages', {
-          method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ text: message })
-        });
-      }
-      const payload = await response.json().catch(() => null);
-      if (!response.ok || !payload || !payload.data) throw new Error((payload && payload.message) || 'Your message could not be saved. Please try again.');
-      conversationCreated = true;
       connectRealtime();
-      if (!acknowledgementSent) {
-        addMessage('An agent will connect with you soon. Please wait.', 'bot');
-        acknowledgementSent = true;
-      }
+      const url = conversationCreated
+        ? API + '/conversations/' + encodeURIComponent(sessionId) + '/messages'
+        : API + '/conversations';
+      const body = conversationCreated
+        ? { text: outgoing.text, messageId: outgoing.id }
+        : { sessionId, message: outgoing.text, messageId: outgoing.id, sourceUrl: window.location.origin + window.location.pathname };
+      const response = await fetch(url, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok || !payload?.data) throw new Error('Your message could not be confirmed. Please retry.');
+      const data = payload.data;
+      if (data.conversationId) conversationId = data.conversationId;
+      if (!data.message) throw new Error('Your message could not be confirmed. Please retry.');
+      conversationCreated = true;
+      remember(data.message);
+      if (data.aiMessage) remember(data.aiMessage);
+      pending = null;
+      save();
+      const replied = data.aiMessage || history.some(item => item.replyToMessageId === outgoing.id);
+      waitStatus(replied ? '' : 'Message sent. The team can reply here.');
     } catch (error) {
-      addMessage(error instanceof Error ? error.message : 'Chat is temporarily unavailable. Please try again.', 'bot');
+      input.value = outgoing.text;
+      waitStatus(error instanceof Error ? error.message : 'Please retry your message.');
+      save();
     } finally {
       busy = false; input.disabled = false; send.disabled = false; input.focus();
     }
+  }
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const text = input.value.trim();
+    if (!text || busy) return;
+    if (pending && pending.text !== text) {
+      input.value = pending.text;
+      waitStatus('Please retry the previous message first.');
+      return;
+    }
+    if (!sessionId) sessionId = crypto.randomUUID();
+    if (!pending) {
+      pending = { id: crypto.randomUUID(), text };
+      remember({
+        id: pending.id, conversationId, direction: 'visitor', senderType: 'visitor',
+        text, createdAt: new Date().toISOString(),
+      });
+    }
+    input.value = '';
+    save();
+    await submitPending();
   });
+
+  renderMessages();
 })();
