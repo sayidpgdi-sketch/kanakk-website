@@ -43,10 +43,10 @@
 
   const panel = document.createElement('section');
   panel.className = 'panel';
-  panel.setAttribute('aria-label', 'SIRAH website chat');
+  panel.setAttribute('aria-label', 'KANAKK website chat');
   panel.innerHTML = `
     <div class="head">
-      <div class="avatar">S</div>
+      <div class="avatar">K</div>
       <div class="headcopy"><b>KANAKK Support</b><span class="presence">Chat with our team</span></div>
       <button class="close" type="button" aria-label="Close chat">×</button>
     </div>
@@ -69,7 +69,6 @@
   let agentOnline = false;
   let liveStatus = null;
   let busy = false;
-  let captured = false;
   let conversationCreated = false;
 
   function addMessage(text, who, attachment) {
@@ -118,7 +117,6 @@
     if (socket) { socket.close(); socket = null; }
     agentOnline = false;
     sessionId = null;
-    captured = false;
     conversationCreated = false;
     messages.replaceChildren();
     const welcome = document.createElement('div');
@@ -166,7 +164,7 @@
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     const message = input.value.trim();
-    if (!message || busy || captured) return;
+    if (!message || busy) return;
     addMessage(message, 'user');
     input.value = '';
     if (socket && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: 'typing.stop' }));
@@ -177,7 +175,7 @@
       if (!conversationCreated) {
         response = await fetch(API + '/conversations', {
           method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ sessionId, message, sourceUrl: window.location.href })
+          body: JSON.stringify({ sessionId, message, sourceUrl: window.location.origin + window.location.pathname })
         });
       } else {
         response = await fetch(API + '/conversations/' + encodeURIComponent(sessionId) + '/messages', {
