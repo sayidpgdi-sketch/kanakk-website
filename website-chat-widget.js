@@ -69,10 +69,22 @@
   let busy = false;
   let captured = false;
 
-  function addMessage(text, who) {
+  function addMessage(text, who, attachment) {
     const item = document.createElement('div');
     item.className = 'msg ' + (who === 'user' ? 'user' : 'bot');
     item.textContent = text;
+    if (attachment && attachment.downloadUrl) {
+      const link = document.createElement('a');
+      link.href = 'https://kanakk-api.onrender.com' + attachment.downloadUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = attachment.name || 'Open attachment';
+      link.style.display = 'block';
+      link.style.marginTop = '7px';
+      link.style.color = '#17623a';
+      link.style.textDecoration = 'underline';
+      item.appendChild(link);
+    }
     messages.appendChild(item);
     messages.scrollTop = messages.scrollHeight;
   }
@@ -95,7 +107,7 @@
         presence.textContent = agentOnline ? 'A KANAKK team member is online' : 'Ask us about KANAKK';
       }
       if (packet.type === 'typing.updated' && packet.data?.role === 'agent') waitStatus(packet.data.typing ? 'KANAKK team is typing…' : '');
-      if (packet.type === 'message.created' && packet.data?.direction === 'agent') { waitStatus(''); addMessage(packet.data.text || '', 'bot'); }
+      if (packet.type === 'message.created' && packet.data?.direction === 'agent') { waitStatus(''); addMessage(packet.data.text || '', 'bot', packet.data.attachment); }
     });
     socket.addEventListener('close', () => { agentOnline = false; presence.textContent = 'Ask us about KANAKK'; });
   }
