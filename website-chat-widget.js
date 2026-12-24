@@ -1,0 +1,147 @@
+(() => {
+  if (window.__kanakkWebsiteChatLoaded) return;
+  window.__kanakkWebsiteChatLoaded = true;
+
+  const API = 'https://sirah-dreampix.onrender.com/v1/website-chat/message';
+  const host = document.createElement('div');
+  host.id = 'kanakk-sirah-website-chat';
+  document.body.appendChild(host);
+  const shadow = host.attachShadow({ mode: 'closed' });
+
+  const style = document.createElement('style');
+  style.textContent = `
+    :host{all:initial;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#17251d}
+    *{box-sizing:border-box}
+    .launcher{position:fixed;right:24px;bottom:24px;z-index:2147483000;width:60px;height:60px;border:0;border-radius:50%;background:#163d2b;color:#fff;box-shadow:0 12px 35px #10291e40;display:grid;place-items:center;cursor:pointer;font-size:25px}
+    .panel{position:fixed;right:24px;bottom:96px;z-index:2147483000;width:min(380px,calc(100vw - 28px));height:min(560px,calc(100vh - 125px));background:#fff;border:1px solid #dce6df;border-radius:20px;box-shadow:0 22px 70px #10291e30;display:none;overflow:hidden}
+    .panel.open{display:flex;flex-direction:column}
+    .head{padding:17px 18px;background:#163d2b;color:white;display:flex;align-items:center;gap:12px}
+    .avatar{width:38px;height:38px;border-radius:12px;background:#ffffff20;display:grid;place-items:center;font-weight:800}
+    .headcopy{min-width:0;flex:1}.headcopy b{display:block;font-size:14px}.headcopy span{display:block;font-size:11px;opacity:.78;margin-top:3px}
+    .close{border:0;background:transparent;color:white;font-size:24px;cursor:pointer;padding:2px 6px}
+    .messages{padding:16px;flex:1;overflow:auto;background:#f7faf8;display:flex;flex-direction:column;gap:10px}
+    .msg{max-width:86%;padding:10px 12px;border-radius:14px;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+    .bot{align-self:flex-start;background:white;border:1px solid #e4ebe6;border-bottom-left-radius:5px}
+    .user{align-self:flex-end;background:#e2f2e7;border-bottom-right-radius:5px}
+    .status{font-size:11px;color:#64756a;text-align:center;padding:4px}
+    .form{padding:12px;border-top:1px solid #e5ece7;display:flex;gap:8px;background:#fff}
+    .entry{min-width:0;flex:1;border:1px solid #d7e2da;border-radius:12px;padding:11px 12px;font:inherit;font-size:13px;outline:none}
+    .entry:focus{border-color:#397b56;box-shadow:0 0 0 3px #397b5618}
+    .send{border:0;border-radius:12px;background:#163d2b;color:#fff;padding:0 16px;font-size:13px;font-weight:700;cursor:pointer}
+    .send:disabled,.entry:disabled{opacity:.55;cursor:not-allowed}
+    .foot{font-size:10px;color:#829087;text-align:center;padding:0 12px 10px;background:#fff}
+    @media(max-width:480px){.launcher{right:16px;bottom:16px}.panel{right:10px;bottom:86px;width:calc(100vw - 20px);height:min(590px,calc(100vh - 108px))}}
+  `;
+  shadow.appendChild(style);
+
+  const launcher = document.createElement('button');
+  launcher.className = 'launcher';
+  launcher.type = 'button';
+  launcher.setAttribute('aria-label', 'Chat with SIRAH');
+  launcher.textContent = '✦';
+
+  const panel = document.createElement('section');
+  panel.className = 'panel';
+  panel.setAttribute('aria-label', 'SIRAH website chat');
+  panel.innerHTML = `
+    <div class="head">
+      <div class="avatar">S</div>
+      <div class="headcopy"><b>SIRAH · KANAKK Assistant</b><span>Ask us about KANAKK</span></div>
+      <button class="close" type="button" aria-label="Close chat">×</button>
+    </div>
+    <div class="messages" aria-live="polite"><div class="msg bot">Hello! I'm SIRAH. How can I help you with KANAKK today?</div></div>
+    <form class="form"><input class="entry" maxlength="1200" autocomplete="off" placeholder="Type your message…" aria-label="Your message"><button class="send" type="submit">Send</button></form>
+    <div class="foot">Your chat is temporary. If you agree, we save your name and phone as a KANAKK Customer.</div>
+  `;
+  shadow.appendChild(panel);
+  shadow.appendChild(launcher);
+
+  const messages = panel.querySelector('.messages');
+  const form = panel.querySelector('.form');
+  const input = panel.querySelector('.entry');
+  const send = panel.querySelector('.send');
+  let sessionId = null;
+  let busy = false;
+  let captured = false;
+
+  function addMessage(text, who) {
+    const item = document.createElement('div');
+    item.className = 'msg ' + (who === 'user' ? 'user' : 'bot');
+    item.textContent = text;
+    messages.appendChild(item);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  function clearConversation() {
+    sessionId = null;
+    captured = false;
+    messages.replaceChildren();
+    const welcome = document.createElement('div');
+    welcome.className = 'msg bot';
+    welcome.textContent = 'Hello! I\'m SIRAH. How can I help you with KANAKK today?';
+    messages.appendChild(welcome);
+    input.value = '';
+    input.disabled = false;
+    send.disabled = false;
+  }
+
+  function closeChat() {
+    panel.classList.remove('open');
+    clearConversation();
+  }
+
+  launcher.addEventListener('click', () => {
+    panel.classList.toggle('open');
+    if (panel.classList.contains('open')) input.focus();
+    else closeChat();
+  });
+  panel.querySelector('.close').addEventListener('click', closeChat);
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const message = input.value.trim();
+    if (!message || busy || captured) return;
+    addMessage(message, 'user');
+    input.value = '';
+    busy = true;
+    input.disabled = true;
+    send.disabled = true;
+    const wait = document.createElement('div');
+    wait.className = 'status';
+    wait.textContent = 'SIRAH is typing…';
+    messages.appendChild(wait);
+    messages.scrollTop = messages.scrollHeight;
+    try {
+      const response = await fetch(API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ sessionId, message }),
+      });
+      const payload = await response.json().catch(() => null);
+      wait.remove();
+      if (!response.ok || payload?.status !== 'ok') {
+        throw new Error(payload?.error?.message || payload?.message || 'Chat is temporarily unavailable. Please try again.');
+      }
+      sessionId = payload.sessionId || sessionId;
+      addMessage(payload.text || 'I could not prepare a response. Please try again.', 'bot');
+      if (payload.customerCaptured) {
+        captured = true;
+        input.disabled = true;
+        send.disabled = true;
+        window.setTimeout(() => {
+          if (panel.classList.contains('open')) closeChat();
+        }, 15000);
+      }
+    } catch (error) {
+      wait.remove();
+      addMessage(error instanceof Error ? error.message : 'Chat is temporarily unavailable. Please try again.', 'bot');
+    } finally {
+      busy = false;
+      if (!captured) {
+        input.disabled = false;
+        send.disabled = false;
+        input.focus();
+      }
+    }
+  });
+})();
