@@ -3,6 +3,7 @@
   window.__kanakkWebsiteChatLoaded = true;
 
   const API = 'https://sirah-dreampix.onrender.com/v1/website-chat/message';
+  const REALTIME = 'wss://kanakk-api.onrender.com/api/v1/website-chat/realtime';
   const host = document.createElement('div');
   host.id = 'kanakk-sirah-website-chat';
   document.body.appendChild(host);
@@ -46,7 +47,7 @@
   panel.innerHTML = `
     <div class="head">
       <div class="avatar">S</div>
-      <div class="headcopy"><b>SIRAH · KANAKK Assistant</b><span>Ask us about KANAKK</span></div>
+      <div class="headcopy"><b>SIRAH · KANAKK Assistant</b><span class="presence">Ask us about KANAKK</span></div>
       <button class="close" type="button" aria-label="Close chat">×</button>
     </div>
     <div class="messages" aria-live="polite"><div class="msg bot">Hello! I'm SIRAH. How can I help you with KANAKK today?</div></div>
@@ -60,7 +61,11 @@
   const form = panel.querySelector('.form');
   const input = panel.querySelector('.entry');
   const send = panel.querySelector('.send');
+  const presence = panel.querySelector('.presence');
   let sessionId = null;
+  let socket = null;
+  let agentOnline = false;
+  let liveStatus = null;
   let busy = false;
   let captured = false;
 
@@ -72,7 +77,31 @@
     messages.scrollTop = messages.scrollHeight;
   }
 
+  function waitStatus(text) {
+    if (!text) { if (liveStatus) liveStatus.remove(); liveStatus = null; return; }
+    if (!liveStatus) { liveStatus = document.createElement('div'); liveStatus.className = 'status'; messages.appendChild(liveStatus); }
+    liveStatus.textContent = text;
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  function connectRealtime() {
+    if (!sessionId) sessionId = crypto.randomUUID();
+    if (socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)) return;
+    socket = new WebSocket(REALTIME + '?sessionId=' + encodeURIComponent(sessionId));
+    socket.addEventListener('message', (event) => {
+      let packet; try { packet = JSON.parse(String(event.data)); } catch { return; }
+      if (packet.type === 'agent.presence') {
+        agentOnline = packet.data?.online === true;
+        presence.textContent = agentOnline ? 'A KANAKK team member is online' : 'Ask us about KANAKK';
+      }
+      if (packet.type === 'typing.updated' && packet.data?.role === 'agent') waitStatus(packet.data.typing ? 'KANAKK team is typing…' : '');
+      if (packet.type === 'message.created' && packet.data?.direction === 'agent') { waitStatus(''); addMessage(packet.data.text || '', 'bot'); }
+    });
+    socket.addEventListener('close', () => { agentOnline = false; presence.textContent = 'Ask us about KANAKK'; });
+  }
   function clearConversation() {
+    if (socket) { socket.close(); socket = null; }
+    agentOnline = false;
     sessionId = null;
     captured = false;
     messages.replaceChildren();
@@ -92,10 +121,13 @@
 
   launcher.addEventListener('click', () => {
     panel.classList.toggle('open');
-    if (panel.classList.contains('open')) input.focus();
+    if (panel.classList.contains('open')) { connectRealtime(); input.focus(); }
     else closeChat();
   });
   panel.querySelector('.close').addEventListener('click', closeChat);
+  input.addEventListener('input', () => {
+    if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: input.value.trim() ? 'typing.start' : 'typing.stop' }));
+  });
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -103,6 +135,11 @@
     if (!message || busy || captured) return;
     addMessage(message, 'user');
     input.value = '';
+    if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: 'typing.stop' }));
+    if (agentOnline && socket?.readyState === WebSocket.OPEN) {
+      socket.send(JSON.stringify({ type: 'message.send', text: message }));
+      return;
+    }
     busy = true;
     input.disabled = true;
     send.disabled = true;
