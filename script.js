@@ -47,3 +47,13 @@ document.addEventListener('DOMContentLoaded',()=>{
     apply();
   });
 });
+
+/* Load the isolated SIRAH Website Chat widget on every public website page. */
+document.addEventListener('DOMContentLoaded',()=>{
+  if(document.querySelector('script[data-kanakk-sirah-widget]')) return;
+  const widget=document.createElement('script');
+  widget.src='website-chat-widget.js';
+  widget.async=true;
+  widget.dataset.kanakkSirahWidget='true';
+  document.head.appendChild(widget);
+});
