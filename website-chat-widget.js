@@ -121,7 +121,7 @@
     messages.replaceChildren();
     const welcome = document.createElement('div');
     welcome.className = 'msg bot';
-    welcome.textContent = 'Hello! I\'m SIRAH. How can I help you with KANAKK today?';
+    welcome.textContent = 'Hello! How can our team help you today?';
     messages.appendChild(welcome);
     input.value = '';
     input.disabled = false;
