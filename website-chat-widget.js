@@ -2,10 +2,10 @@
   if (window.__kanakkWebsiteChatLoaded) return;
   window.__kanakkWebsiteChatLoaded = true;
 
-  const API = 'https://sirah-dreampix.onrender.com/v1/website-chat/message';
+  const API = 'https://kanakk-api.onrender.com/api/v1/website-chat/public';
   const REALTIME = 'wss://kanakk-api.onrender.com/api/v1/website-chat/realtime';
   const host = document.createElement('div');
-  host.id = 'kanakk-sirah-website-chat';
+  host.id = 'kanakk-website-chat';
   document.body.appendChild(host);
   const shadow = host.attachShadow({ mode: 'closed' });
 
@@ -38,7 +38,7 @@
   const launcher = document.createElement('button');
   launcher.className = 'launcher';
   launcher.type = 'button';
-  launcher.setAttribute('aria-label', 'Chat with SIRAH');
+  launcher.setAttribute('aria-label', 'Chat with KANAKK');
   launcher.textContent = '✦';
 
   const panel = document.createElement('section');
@@ -47,12 +47,12 @@
   panel.innerHTML = `
     <div class="head">
       <div class="avatar">S</div>
-      <div class="headcopy"><b>SIRAH · KANAKK Assistant</b><span class="presence">Ask us about KANAKK</span></div>
+      <div class="headcopy"><b>KANAKK Support</b><span class="presence">Chat with our team</span></div>
       <button class="close" type="button" aria-label="Close chat">×</button>
     </div>
-    <div class="messages" aria-live="polite"><div class="msg bot">Hello! I'm SIRAH. How can I help you with KANAKK today?</div></div>
-    <form class="form"><input class="entry" maxlength="1200" autocomplete="off" placeholder="Type your message…" aria-label="Your message"><button class="send" type="submit">Send</button></form>
-    <div class="foot">Your chat is temporary. If you agree, we save your name and phone as a KANAKK Customer.</div>
+    <div class="messages" aria-live="polite"><div class="msg bot">Hello! How can our team help you today?</div></div>
+    <form class="form"><button class="send attach" type="button" aria-label="Attach a file">＋</button><input class="entry" maxlength="1200" autocomplete="off" placeholder="Type your message…" aria-label="Your message"><button class="send" type="submit">Send</button><input class="file" type="file" hidden accept=".pdf,.png,.jpg,.jpeg,.txt,.docx,.xlsx,application/pdf,image/png,image/jpeg,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></form>
+    <div class="foot">Messages go directly to the KANAKK support team. PDF and other files up to 5 MB are supported.</div>
   `;
   shadow.appendChild(panel);
   shadow.appendChild(launcher);
@@ -60,7 +60,9 @@
   const messages = panel.querySelector('.messages');
   const form = panel.querySelector('.form');
   const input = panel.querySelector('.entry');
-  const send = panel.querySelector('.send');
+  const send = panel.querySelector('button[type="submit"]');
+  const attach = panel.querySelector('.attach');
+  const fileInput = panel.querySelector('.file');
   const presence = panel.querySelector('.presence');
   let sessionId = null;
   let socket = null;
@@ -68,6 +70,7 @@
   let liveStatus = null;
   let busy = false;
   let captured = false;
+  let conversationCreated = false;
 
   function addMessage(text, who, attachment) {
     const item = document.createElement('div');
@@ -116,6 +119,7 @@
     agentOnline = false;
     sessionId = null;
     captured = false;
+    conversationCreated = false;
     messages.replaceChildren();
     const welcome = document.createElement('div');
     welcome.className = 'msg bot';
@@ -137,6 +141,24 @@
     else closeChat();
   });
   panel.querySelector('.close').addEventListener('click', closeChat);
+  attach.addEventListener('click', () => {
+    if (sessionId && conversationCreated) fileInput.click();
+    else addMessage('Send your first message before attaching a file.', 'bot');
+  });
+  fileInput.addEventListener('change', async () => {
+    const file = fileInput.files && fileInput.files[0];
+    fileInput.value = '';
+    if (!file || !sessionId || !conversationCreated || busy) return;
+    busy = true; attach.disabled = true;
+    try {
+      const formData = new FormData(); formData.append('file', file);
+      const response = await fetch(API + '/conversations/' + encodeURIComponent(sessionId) + '/attachments', { method: 'POST', body: formData });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok || !payload || !payload.data || !payload.data.message) throw new Error((payload && payload.message) || 'File upload failed.');
+      addMessage(payload.data.message.text, 'user', payload.data.message.attachment);
+    } catch (error) { addMessage(error instanceof Error ? error.message : 'File upload failed.', 'bot'); }
+    finally { busy = false; attach.disabled = false; }
+  });
   input.addEventListener('input', () => {
     if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: input.value.trim() ? 'typing.start' : 'typing.stop' }));
   });
@@ -147,50 +169,30 @@
     if (!message || busy || captured) return;
     addMessage(message, 'user');
     input.value = '';
-    if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: 'typing.stop' }));
-    if (agentOnline && socket?.readyState === WebSocket.OPEN) {
-      socket.send(JSON.stringify({ type: 'message.send', text: message }));
-      return;
-    }
-    busy = true;
-    input.disabled = true;
-    send.disabled = true;
-    const wait = document.createElement('div');
-    wait.className = 'status';
-    wait.textContent = 'SIRAH is typing…';
-    messages.appendChild(wait);
-    messages.scrollTop = messages.scrollHeight;
+    if (socket && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: 'typing.stop' }));
+    busy = true; input.disabled = true; send.disabled = true;
     try {
-      const response = await fetch(API, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ sessionId, message }),
-      });
+      if (!sessionId) sessionId = crypto.randomUUID();
+      let response;
+      if (!conversationCreated) {
+        response = await fetch(API + '/conversations', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ sessionId, message, sourceUrl: window.location.href })
+        });
+      } else {
+        response = await fetch(API + '/conversations/' + encodeURIComponent(sessionId) + '/messages', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ text: message })
+        });
+      }
       const payload = await response.json().catch(() => null);
-      wait.remove();
-      if (!response.ok || payload?.status !== 'ok') {
-        throw new Error(payload?.error?.message || payload?.message || 'Chat is temporarily unavailable. Please try again.');
-      }
-      sessionId = payload.sessionId || sessionId;
-      addMessage(payload.text || 'I could not prepare a response. Please try again.', 'bot');
-      if (payload.customerCaptured) {
-        captured = true;
-        input.disabled = true;
-        send.disabled = true;
-        window.setTimeout(() => {
-          if (panel.classList.contains('open')) closeChat();
-        }, 15000);
-      }
+      if (!response.ok || !payload || !payload.data) throw new Error((payload && payload.message) || 'Your message could not be saved. Please try again.');
+      conversationCreated = true;
+      connectRealtime();
     } catch (error) {
-      wait.remove();
       addMessage(error instanceof Error ? error.message : 'Chat is temporarily unavailable. Please try again.', 'bot');
     } finally {
-      busy = false;
-      if (!captured) {
-        input.disabled = false;
-        send.disabled = false;
-        input.focus();
-      }
+      busy = false; input.disabled = false; send.disabled = false; input.focus();
     }
   });
 })();
