@@ -2,6 +2,17 @@
 Currency: Indian Rupees (INR)  
 Canonical pricing page: https://kanakkweb.pages.dev/subscription.html
 
+## KANAKK CRM — approved offer
+- **Free trial:** 14 days.
+- **Monthly plan:** ₹599 per month, after the free trial.
+- **Three-month plan:** ₹1,199 for 3 months, after the free trial.
+- These prices apply specifically to KANAKK CRM. Do not confuse them with BAE, Project Pro, RESTO or other application pricing.
+- Do not invent tax treatment, auto-renewal, cancellation, payment method, setup charges or additional discounts. Confirm unpublished terms with KANAKK.
+- Registration: https://kanakkweb.pages.dev/register
+- WhatsApp enquiry: https://wa.me/919746900507
+
+When a visitor asks about KANAKK CRM pricing, answer immediately: “KANAKK CRM has a 14-day free trial. After that, it is ₹599 per month or ₹1,199 for 3 months.”
+
 ## Regular published prices
 
 | Product / plan | Published price | Notes |
