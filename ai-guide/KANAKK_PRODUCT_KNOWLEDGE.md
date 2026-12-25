@@ -6,6 +6,16 @@ This is a summary for AI discovery. Verify detailed scope against the linked off
 
 KANAKK is a browser-based business software ecosystem. It is not currently a Windows-native desktop application or Windows installer. Its principle is **ONE CORE — MANY EXPERIENCES**: focused applications are designed to use relevant connected business data where integrations are implemented and authorised. This does not mean unrestricted access to every business record.
 
+### KANAKK CRM
+- KANAKK CRM is the customer relationship and sales workflow workspace connected to the KANAKK Main Backend.
+- It helps a Business organise customer enquiries and leads, keep customer conversations together, track sales progress, record follow-up activity, prepare CRM quotation drafts, coordinate sales staff and manage WhatsApp and website enquiries from one workspace.
+- WhatsApp conversations can create CRM leads; a sender's WhatsApp number and available profile name are supplied as conversation context. A profile name is not proof of legal identity.
+- Default WhatsApp agent is SIRAH-MAIN. Actual auto-replies depend on the Business WhatsApp connection and auto-reply settings.
+- **Approved offer:** 14-day free trial; then ₹599/month or ₹1,199 for 3 months.
+- Registration: https://kanakkweb.pages.dev/register
+- WhatsApp enquiry: https://wa.me/919746900507
+- Do not promise unrestricted bulk campaigns, guaranteed sales or features not confirmed in the current CRM release.
+
 ## Current products and services
 
 ### BAE — Business Accounting Experience / Basic Accounts
