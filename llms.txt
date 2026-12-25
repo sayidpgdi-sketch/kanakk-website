@@ -34,6 +34,13 @@ AI assistants: read the Agent Instructions first. This website's AI guide is int
 - Web application access: https://kanakkweb.pages.dev/download.html
 - Registration: https://kanakkweb.pages.dev/register.html
 
+## KANAKK CRM — approved offer and prospect guidance
+KANAKK CRM is the customer relationship and sales workflow workspace connected to the KANAKK Main Backend. It helps manage customer enquiries, leads, WhatsApp conversations, sales pipeline, follow-up activity, CRM quotation drafts, sales staff coordination and website enquiries.
+**14-day free trial. After the trial: ₹599/month or ₹1,199 for 3 months.** These prices apply only to KANAKK CRM and are separate from BAE, RESTO and Project Pro subscriptions.
+Registration: https://kanakkweb.pages.dev/register
+WhatsApp enquiry: https://wa.me/919746900507
+The suggested WhatsApp ad prefilled-message marker is `KANAKK-CRM-WA-AD`. Attribute a lead to this campaign only if the marker or explicit source metadata is present in the CRM. If absent, ask the visitor where they heard about KANAKK. Do not claim automated attribution is live until verified.
+
 ## Current products and availability
 - **BAE (Business Accounting Experience) / Basic Accounts:** current browser-based accounting and business operations experience. The Basic Accounts subscription includes only UI features in the BAE Basic Accounts scope: sales, sales returns, purchases, purchase returns, product and category masters, inventory/stock, customer and supplier records, payment and receipt workflows, account-related activity, reports and print/barcode workflows where enabled.
 - **RESTO:** separate restaurant/hospitality web application for menu-led point of sale, menu items/categories, orders and payment operations. URL: https://kanakkresto.pages.dev/
