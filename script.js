@@ -49,11 +49,16 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 
 /* Load the isolated SIRAH Website Chat widget on every public website page. */
-document.addEventListener('DOMContentLoaded',()=>{
-  if(document.querySelector('script[data-kanakk-sirah-widget]')) return;
-  const widget=document.createElement('script');
-  widget.src='website-chat-widget.js';
-  widget.async=true;
-  widget.dataset.kanakkSirahWidget='true';
-  document.head.appendChild(widget);
-});
+(() => {
+  const widgetUrl = new URL('website-chat-widget.js', document.currentScript?.src || document.baseURI).href;
+  const loadWidget = () => {
+    if (document.querySelector('script[data-kanakk-sirah-widget]')) return;
+    const widget = document.createElement('script');
+    widget.src = widgetUrl;
+    widget.async = true;
+    widget.dataset.kanakkSirahWidget = 'true';
+    document.head.appendChild(widget);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadWidget, { once: true });
+  else loadWidget();
+})();

@@ -32,9 +32,75 @@
     .send{border:0;border-radius:12px;background:#163d2b;color:#fff;padding:0 16px;font-size:13px;font-weight:700;cursor:pointer}
     .send:disabled,.entry:disabled{opacity:.55;cursor:not-allowed}
     .foot{font-size:10px;color:#829087;text-align:center;padding:0 12px 10px;background:#fff}
-    @media(max-width:480px){.launcher{right:16px;bottom:16px}.panel{right:10px;bottom:86px;width:calc(100vw - 20px);height:min(590px,calc(100vh - 108px))}}
+
+    /* The page may reserve space for fixed bottom navigation or a consent banner. */
+    .launcher,.panel{--bottom-space:max(env(safe-area-inset-bottom,0px),var(--kc-chat-obstruction,0px))}
+    .launcher{right:max(24px,env(safe-area-inset-right,0px));bottom:calc(24px + var(--bottom-space))}
+    .panel{right:max(24px,env(safe-area-inset-right,0px));bottom:calc(96px + var(--bottom-space));max-height:calc(100vh - 125px - var(--bottom-space))}
+    .head,.form,.foot{flex-shrink:0}
+    .messages{min-height:0;overscroll-behavior:contain}
+    .form{align-items:stretch}
+    .entry{width:0}
+    @media(max-width:768px), (max-height:500px){
+      .launcher{right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + var(--bottom-space) + var(--kc-chat-keyboard,0px))}
+      .panel{left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(10px + var(--bottom-space) + var(--kc-chat-keyboard,0px));width:auto;height:min(590px,calc(var(--kc-chat-visible-height,100vh) - max(10px,env(safe-area-inset-top,0px)) - 20px - var(--bottom-space)));max-height:none;border-radius:18px}
+      .panel.open ~ .launcher{display:none}
+      .head{padding:12px 14px;gap:9px}
+      .messages{padding:12px}
+      .form{padding:8px;gap:6px}
+      .entry{font-size:16px;padding:9px 8px}
+      .send{padding:0 10px;min-height:42px}
+      .attach{flex:0 0 38px;padding:0}
+      .foot{padding:0 8px 7px;font-size:9px}
+    }
+    @media(min-width:481px) and (max-width:768px){
+      .panel{left:auto;width:min(420px,calc(100vw - 32px))}
+    }
+    @supports(height:100dvh){
+      @media(max-width:768px), (max-height:500px){.panel{height:min(590px,calc(var(--kc-chat-visible-height,100dvh) - max(10px,env(safe-area-inset-top,0px)) - 20px - var(--bottom-space)))}}
+    }
+    @media(max-height:420px){
+      .foot{display:none}
+      .head{padding:6px 10px}
+      .form{padding:5px}
+    }
+
   `;
   shadow.appendChild(style);
+  // Keep fixed controls inside the visible viewport as the mobile keyboard opens.
+  const viewport = window.visualViewport;
+  let layoutFrame = 0;
+  function updateLayout() {
+    layoutFrame = 0;
+    const height = viewport ? viewport.height : window.innerHeight;
+    const keyboard = viewport ? Math.max(0, document.documentElement.clientHeight - height - viewport.offsetTop) : 0;
+    host.style.setProperty('--kc-chat-visible-height', height + 'px');
+    host.style.setProperty('--kc-chat-keyboard', keyboard + 'px');
+    let obstruction = 0;
+    const bottom = document.documentElement.clientHeight - keyboard;
+    const right = window.innerWidth;
+    for (const element of document.querySelectorAll('nav,[role="navigation"],[class*="cookie" i],[id*="cookie" i],[class*="bottom-nav" i],[class*="bottom-bar" i]')) {
+      const css = window.getComputedStyle(element);
+      if (css.position !== 'fixed' && css.position !== 'sticky') continue;
+      const rect = element.getBoundingClientRect();
+      if (css.display === 'none' || css.visibility === 'hidden' || rect.width <= 0 || rect.height <= 0) continue;
+      if (rect.bottom >= bottom - 2 && rect.top < bottom && rect.left < right && rect.right > right - 76) {
+        obstruction = Math.max(obstruction, bottom - rect.top);
+      }
+    }
+    host.style.setProperty('--kc-chat-obstruction', obstruction ? Math.ceil(obstruction + 8) + 'px' : '0px');
+  }
+  function scheduleLayout() {
+    if (!layoutFrame) layoutFrame = window.requestAnimationFrame(updateLayout);
+  }
+  window.addEventListener('resize', scheduleLayout, { passive: true });
+  window.addEventListener('scroll', scheduleLayout, { passive: true });
+  viewport?.addEventListener('resize', scheduleLayout, { passive: true });
+  viewport?.addEventListener('scroll', scheduleLayout, { passive: true });
+  if (document.readyState === 'complete') scheduleLayout();
+  else window.addEventListener('load', scheduleLayout, { once: true });
+  scheduleLayout();
+
 
   const launcher = document.createElement('button');
   launcher.className = 'launcher';
@@ -232,6 +298,7 @@
 
   function closeChat() {
     panel.classList.remove('open');
+    launcher.focus({ preventScroll: true });
     clearTimeout(reconnectTimer);
     const current = socket;
     socket = null;
@@ -245,7 +312,8 @@
     if (panel.classList.contains('open')) {
       connectRealtime();
       renderMessages();
-      input.focus();
+      scheduleLayout();
+      if (window.matchMedia('(min-width: 769px) and (min-height: 501px)').matches) input.focus({ preventScroll: true });
       if (pending && !busy) void submitPending();
     } else closeChat();
   });
